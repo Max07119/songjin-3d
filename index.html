@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>墨地团花 · 手工宋锦盒包</title>
+<style>
+:root{--ink:#332c26;--sub:#655d54;--line:#66523a36;--paper:#fffdf6b0;--red:#923d2b;--press:#422f26;--contrast:#fffaf2;--fog:#f2eee4;--gap:clamp(20px,3.25vw,64px);--shadow:0 4px 26px #6031090d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;color:var(--ink);background-color:var(--fog)}
+body.night{--ink:#f6eee0;--sub:#decebb;--line:#f5dbb638;--paper:#251f1abd;--fog:#302b27;--red:#f1bc87;--press:#e7ceab;--contrast:#342414}
+#back,canvas,#measure,#still{position:absolute;inset:0;width:100%;height:100%}
+#back{background:radial-gradient(ellipse 72% 63% at 40% 33%,#fffcf4,#f3efe6 55%,#e7dfd2 100%)}
+.night #back{background:radial-gradient(ellipse 65% 83% at 46% 43%,#756a5f 0%,#534a40 43%,#29241f 85%,#201c18 100%)}
+canvas{cursor:grab;touch-action:none;outline-offset:-3px}
+.drag canvas{cursor:grabbing}
+#measure,#still{pointer-events:none}
+#still{display:none;object-fit:contain}
+#measure{overflow:visible;font:italic 17px/1 Georgia,serif}
+#measure path{stroke:var(--sub);stroke-opacity:.79;stroke-width:1;fill:none}
+#measure text{fill:var(--ink);stroke:var(--fog);stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+header,footer,.tools{position:absolute;display:flex;align-items:center;z-index:2;pointer-events:none}
+header{top:calc(var(--gap)*.8 + env(safe-area-inset-top));left:var(--gap);right:var(--gap);justify-content:space-between}
+.identity,.tools,.btns,.tool,nav,.action,.link,.label{display:flex;align-items:center}
+.identity{gap:16px}
+.flower{width:50px;height:50px;fill:var(--red)}
+h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(25px,2.2vw,38px);letter-spacing:.16em;margin:0 0 7px;font-weight:600;line-height:1.1}
+.label{font-size:12px;color:var(--sub);gap:10px;letter-spacing:.14em}
+.label i{display:block;background:currentColor;width:17px;height:1px;opacity:.65}
+.label b{font:11px Georgia,"Times New Roman",serif;letter-spacing:.2em}
+button{border:0;font:inherit;cursor:pointer;color:inherit;pointer-events:auto;background:none;margin:0;display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;position:relative;padding:0;transition:color .2s,background .18s,box-shadow .18s,transform .18s}
+button[hidden]{display:none}
+button:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+button:active{transform:scale(.95)}
+button svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btns{gap:13px}
+.ico,.round,.action,.link{border-radius:40px;height:44px}
+.ico,.round{width:44px}
+.round,.link,nav{border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px);background:var(--paper);-webkit-backdrop-filter:blur(18px)}
+.link,.action{font-size:14px;letter-spacing:.08em;gap:9px}
+.link{padding:0 17px}
+#moon .sun,.night #moon .luna,.active #play,.paused #stop,[aria-pressed=true] .inactive,[aria-pressed=false] .enabled{display:none}
+.night #moon .sun{display:block}
+.tools{flex-direction:column;gap:10px;right:var(--gap);top:49%;transform:translateY(-50%)}
+.tools .tool{flex-direction:column;border-radius:30px;background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--line);backdrop-filter:blur(18px)}
+.tools .tool:has(#bigger)::before{position:absolute;width:22px;height:1px;background:var(--line);content:"";top:50%}
+footer{bottom:calc(var(--gap)*.78 + env(safe-area-inset-bottom));inset-inline:var(--gap);justify-content:space-between}
+nav{border-radius:40px;padding:5px;gap:2px;pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%)}
+nav button{border-radius:32px;height:40px;padding:0 clamp(12px,1.12vw,24px);font-size:14px;letter-spacing:.07em}
+nav i{width:1px;height:16px;background:var(--line);margin:0 5px}
+#spin span,#ruler span{padding-right:8px}
+#spin svg{width:17px;height:17px}
+#spin,#ruler{gap:12px}
+#spin .round,#ruler .round{display:flex;justify-content:center;align-items:center}
+#spin[aria-pressed=true] .round,#ruler[aria-pressed=true] .round,button[aria-current=true],.round[aria-pressed=true]{background:var(--press);color:var(--contrast)}
+#ruler[aria-pressed=true],#spin[aria-pressed=true]{color:var(--red)}
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gap)*.78 + 66px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:var(--sub);white-space:nowrap;pointer-events:none;transition:opacity .34s}
+#caption:empty{opacity:0}
+#loading{position:absolute;inset:0;display:grid;place-items:center;letter-spacing:.3em;font-size:14px;pointer-events:none;color:var(--sub)}
+.ready #loading,.failed #loading,#fallback{display:none}
+.failed #fallback{display:block;position:absolute;bottom:14%;text-align:center;font-size:13px;left:10%;right:10%}
+.failed canvas,.failed footer,.failed .tools,.failed #caption,.failed header .btns{display:none}
+.failed #still{display:block}
+body:not(.ready) footer,body:not(.ready) .tools{opacity:0;pointer-events:none}
+body:not(.ready) #caption{opacity:0}
+.detail .identity,.detail #caption{opacity:0}
+.detail .action span{display:none}
+.detail .btns{position:absolute;top:0;right:0}
+.identity{transition:opacity .22s}
+@media(hover:hover){
+ button:not([aria-current=true]):not([aria-pressed=true]):hover{color:var(--red);background:color-mix(in srgb,var(--paper),transparent 18%)}
+ button[data-tip]:hover:after{position:absolute;content:attr(data-tip);right:calc(100% + 12px);padding:7px 11px;color:var(--contrast);background:var(--press);font-size:12px;letter-spacing:.06em;border-radius:5px;pointer-events:none}
+}
+@media(max-width:980px){
+ :root{--gap:24px}
+ .action span{display:none}
+ .tools{right:18px}
+ nav button{padding:0 12px;font-size:13px}
+}
+@media(max-width:700px){
+ :root{--gap:18px}
+ header{top:calc(23px + env(safe-area-inset-top))}
+ .identity{gap:10px}.flower{width:37px;height:37px}
+ h1{font-size:24px;margin-bottom:5px}.label{font-size:11px}.label b,.label i{display:none}
+ .btns{gap:7px}.link{padding:0;width:42px;height:42px}.link span{display:none}
+ .tools{right:auto;left:50%;transform:translateX(-50%);gap:9px;bottom:calc(78px + env(safe-area-inset-bottom));flex-direction:row;top:auto}
+ .tools .tool{flex-direction:row}.tools .tool:has(#bigger)::before{width:1px;height:20px;left:50%;top:12px}
+ #spin,#ruler{position:absolute;bottom:60px}#spin{left:0}#ruler{right:0}
+ footer{bottom:calc(18px + env(safe-area-inset-bottom));height:49px}
+ nav{max-width:98vw;width:calc(100vw - 24px);gap:0;padding:4px;justify-content:center;overflow:visible}
+ nav button{padding:0;font-size:clamp(12px,3.2vw,14px);letter-spacing:0;flex:1;height:41px}
+ nav i{margin:0 2px}
+ #caption{bottom:calc(142px + env(safe-area-inset-bottom));font-size:11px}
+ #measure{font-size:14px}
+ .tools .round,.tools .ico,.action .round{height:42px;width:42px}
+}
+@media(max-width:365px){.tools{gap:4px}.tools .round,.tools .ico,.action .round{width:38px;height:38px}.tools .tool:has(#bigger)::before{top:10px}.tools{bottom:calc(77px + env(safe-area-inset-bottom))}}
+@media(max-height:600px) and (min-width:701px){
+ :root{--gap:16px}
+ .flower{width:32px;height:32px}.identity{gap:10px}h1{font-size:23px;margin:0}.label,#caption{display:none}
+ .tools{gap:5px}.tools .round,.tools .ico{height:38px;width:38px}
+ nav button{font-size:12px;height:34px}.round,.link{height:38px}.round{width:38px}
+}
+@media(max-width:700px) and (max-height:550px){
+ header{top:9px}.identity{display:none}.btns{margin-left:auto}.tools{bottom:67px}
+ #caption{display:none}footer{bottom:7px}
+}
+</style>
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="指尖轻转，细看宋锦团花、皮革包边与金色锁扣。"><style>body:not(.ready):not(.failed) #still{display:block}#loading{place-items:end center;padding-bottom:12%}body.failed #fallback{background:var(--fog);padding:8px}</style></head>
+<body>
+<div id="back"></div>
+<img id="still" src="cover.jpg" alt="墨地团花宋锦盒包三维渲染预览">
+<canvas aria-label="宋锦盒包三维模型，拖动旋转，滚轮或双指缩放，方向键可调整视角" tabindex="0"></canvas>
+<svg id="measure" aria-hidden="true"></svg>
+<header>
+ <div class="identity">
+  <svg class="flower" viewBox="-30 -30 60 60" aria-hidden="true"><defs><path id="petal" d="M-1.25 -5.3Q-4 -16 -4.25 -21C-4.4 -25 -2 -28.4 0 -28.4S4.4 -25 4.25 -21Q4 -16 1.25 -5.3Q0 -4.5 -1.25 -5.3"/></defs>
+  <circle r="3.8"/><g id="rosette"></g></svg>
+  <div><h1>墨地团花</h1><div class="label">手工宋锦盒包<i></i><b>SONG BROCADE</b></div></div>
+ </div>
+ <div class="btns">
+  <button class="link" id="moon" aria-label="切换日光与夜色" aria-pressed="false"><svg viewBox="0 0 24 24" class="luna"><path d="M20.5 14.1a8.86 8.86 0 0 1-10.6-10.6 8.9 8.9 0 1 0 10.6 10.6z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg><span>夜色</span></button>
+  <button class="round" id="full" aria-label="全屏" title="全屏" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="inactive" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="enabled" d="M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"/></svg></button>
+ </div>
+</header>
+<div class="tools" aria-label="模型工具">
+ <div class="tool">
+  <button class="ico" id="bigger" data-tip="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button class="ico" id="smaller" data-tip="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ </div>
+ <button class="round" id="tilt" data-tip="放低提手" aria-label="放低提手" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3.5 13v-1a8.5 8.5 0 0 1 17 0v1M3.5 13s1-5 8.5-5 8.5 5 8.5 5" /><rect x="3" y="13" width="18" height="8" rx="2.4"/><path d="M11 15h2"/></svg></button>
+ <button class="round" id="snapshot" data-tip="保存当前视角" aria-label="保存当前视角"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h2.6L9 4.5h6L16.4 7H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button class="round" id="home" data-tip="复位" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 2 7M4 4v6h6"/></svg></button>
+</div>
+<div id="caption">拖动旋转　·　滚轮缩放　·　右键平移</div>
+<footer>
+ <button class="action" id="spin" aria-pressed="false" aria-label="自动旋转"><i class="round"><svg viewBox="0 0 24 24"><path class="inactive" d="M6 4.1v15.8L20 12z" fill="currentColor"/><path class="enabled" d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></i><span>自动旋转</span></button>
+ <nav id="views" aria-label="视角及细节"></nav>
+ <button class="action" id="ruler" aria-pressed="false" aria-label="查看参考尺寸"><i class="round"><svg viewBox="0 0 24 24"><g transform="rotate(-42 12 12)"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v2M14 8v3M18 8v2"/></g></svg></i><span>尺寸</span></button>
+</footer>
+<div id="loading">正在载入织锦</div>
+<div id="fallback">三维模型暂未加载，当前为预览图。请检查网络，或在系统浏览器中打开。</div>
+<script src="viewer.js"></script></body>
+</html>
